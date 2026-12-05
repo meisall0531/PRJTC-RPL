@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kantin Sekolah</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div>
+          <h1>Kantin Sekolah</h1>
+          <p>Jajan sehat, harga bersahabat</p>
+        </div>
+      </div>
+      <div class="welcome">Selamat datang! 👋</div>
+      <p class="header-description">Pilihan makanan dan minuman favoritmu ada di sini.</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="menu-section">
+      <div class="section-heading">
+        <div>
+          <h2>Daftar Menu</h2>
+          <p>Pilih menu kesukaanmu, lalu tambahkan ke keranjang.</p>
+        </div>
+      </div>
+
+      <div class="menu" id="menu">
+        <article class="card">
+          <h3>Nasi Goreng</h3>
+          <p class="price">Rp5.000</p>
+          <button class="add-button" onclick="tambah('Nasi Goreng', 5000)">+ Tambah</button>
+        </article>
+
+        <article class="card">
+          <h3>Indomie</h3>
+          <p class="price">Rp5.000</p>
+          <button class="add-button" onclick="tambah('Indomie', 5000)">+ Tambah</button>
+        </article>
+
+        <article class="card">
+          <h3>Batavia</h3>
+          <p class="price">Rp2.000</p>
+          <button class="add-button" onclick="tambah('Batavia', 2000)">+ Tambah</button>
+        </article>
+
+        <article class="card">
+          <h3>Le Minerale</h3>
+          <p class="price">Rp3.000</p>
+          <button class="add-button" onclick="tambah('Le Minerale', 3000)">+ Tambah</button>
+        </article>
+
+        <article class="card">
+          <h3>Panther</h3>
+          <p class="price">Rp1.000</p>
+          <button class="add-button" onclick="tambah('Panther', 1000)">+ Tambah</button>
+        </article>
+
+        <article class="card">
+          <h3>Power F</h3>
+          <p class="price">Rp1.000</p>
+          <button class="add-button" onclick="tambah('Power F', 1000)">+ Tambah</button>
+        </article>
+
+        <article class="card">
+          <h3>Oky Jelly Big</h3>
+          <p class="price">Rp2.000</p>
+          <button class="add-button" onclick="tambah('Oky Jelly Big', 2000)">+ Tambah</button>
+        </article>
+
+        <article class="card">
+          <h3>Oky Jelly Small</h3>
+          <p class="price">Rp1.000</p>
+          <button class="add-button" onclick="tambah('Oky Jelly Small', 1000)">+ Tambah</button>
+        </article>
+      </div>
+    </section>
+
+    <section class="cart">
+      <div class="cart-heading">
+        <div>
+          <h2>Keranjang Pesanan</h2>
+          <p>Pesanan yang kamu pilih akan muncul di sini.</p>
+        </div>
+      </div>
+      <div class="cart-divider"></div>
+      <ul id="daftar" class="cart-list">
+        <li class="empty-cart">Keranjang masih kosong. Yuk, pilih menu!</li>
+      </ul>
+      <div class="cart-footer">
+        <p class="total">Total: <span id="total">Rp0</span></p>
+        <button class="checkout-button" onclick="pesan()">Pesan Sekarang</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>Kantin Sekolah · Jajan sehat, harga bersahabat</footer>
+
+  <script>
+    // Menyimpan semua pesanan yang dipilih.
+    let keranjang = [];
+
+    // Mengubah angka menjadi format Rupiah.
+    function rupiah(angka) {
+      return "Rp" + angka.toLocaleString("id-ID");
+    }
+
+    // Menambahkan menu ke keranjang.
+    function tambah(nama, harga) {
+      const item = keranjang.find(pesanan => pesanan.nama === nama);
+
+      if (item) {
+        item.jumlah++;
+      } else {
+        keranjang.push({ nama: nama, harga: harga, jumlah: 1 });
+      }
+
+      tampilkan();
+    }
+
+    // Menampilkan isi keranjang dan menghitung total harga.
+    function tampilkan() {
+      const daftar = document.getElementById("daftar");
+      daftar.innerHTML = "";
+      let total = 0;
+
+      if (keranjang.length === 0) {
+        daftar.innerHTML = '<li class="empty-cart">Keranjang masih kosong. Yuk, pilih menu!</li>';
+      }
+
+      keranjang.forEach((item, index) => {
+        total += item.harga * item.jumlah;
+
+        const li = document.createElement("li");
+        li.className = "cart-item";
+        li.innerHTML = `
+          <span class="item-name">${item.nama} · ${rupiah(item.harga)} × ${item.jumlah}</span>
+          <div class="cart-actions">
+            <button class="minus-button" onclick="kurangiJumlah(${index})" aria-label="Kurangi jumlah ${item.nama}">−</button>
+            <button class="plus-button" onclick="tambahJumlah(${index})" aria-label="Tambah jumlah ${item.nama}">+</button>
+            <button class="delete-button" onclick="hapus(${index})">Hapus</button>
+          </div>
+        `;
+        daftar.appendChild(li);
+      });
+
+      document.getElementById("total").textContent = rupiah(total);
+    }
+
+    // Menambah jumlah barang dari keranjang.
+    function tambahJumlah(index) {
+      keranjang[index].jumlah++;
+      tampilkan();
+    }
+
+    // Mengurangi jumlah barang. Jika jumlahnya tinggal satu, menu dihapus.
+    function kurangiJumlah(index) {
+      if (keranjang[index].jumlah > 1) {
+        keranjang[index].jumlah--;
+      } else {
+        keranjang.splice(index, 1);
+      }
+      tampilkan();
+    }
+
+    // Menghapus satu jenis menu dari keranjang.
+    function hapus(index) {
+      keranjang.splice(index, 1);
+      tampilkan();
+    }
+
+    // Menyelesaikan pesanan dan mengosongkan keranjang.
+    function pesan() {
+      if (keranjang.length === 0) {
+        alert("Keranjang masih kosong!");
+        return;
+      }
+
+      const total = keranjang.reduce(
+        (jumlah, item) => jumlah + item.harga * item.jumlah, 0
+      );
+
+      alert("Pesanan berhasil dibuat. Total pembayaran: " + rupiah(total));
+      keranjang = [];
+      tampilkan();
+    }
+
+  </script>
+</body>
+</html>
